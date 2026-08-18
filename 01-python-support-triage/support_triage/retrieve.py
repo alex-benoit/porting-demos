@@ -1,16 +1,20 @@
-"""Call site 2: embeddings-based knowledge base retrieval (text-embedding-3-small)."""
+"""Call site 2: embeddings-based knowledge base retrieval (voyage-4-lite).
+
+Third-party redirect, not a move to Anthropic: Anthropic serves no embeddings
+model and points at Voyage instead.
+"""
 
 import json
 from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
-from openai import OpenAI
+import voyageai
 
-client = OpenAI()
+client = voyageai.Client()
 
 # Hardcoded inline rather than pulled from config.py -- intentional variation.
-EMBEDDING_MODEL = "text-embedding-3-small"
+EMBEDDING_MODEL = "voyage-4-lite"
 EMBEDDING_DIM = 1536
 
 KB_PATH = Path(__file__).resolve().parent.parent / "data" / "kb.json"
@@ -18,11 +22,12 @@ KB_PATH = Path(__file__).resolve().parent.parent / "data" / "kb.json"
 
 def embed(texts: list[str]) -> np.ndarray:
     """Embed a batch of strings. ~120 input tokens each, no output tokens."""
-    response = client.embeddings.create(
+    response = client.embed(
+        texts,
         model=EMBEDDING_MODEL,
-        input=texts,
+        input_type="document",
     )
-    return np.array([item.embedding for item in response.data], dtype=np.float32)
+    return np.array(response.embeddings, dtype=np.float32)
 
 
 @lru_cache(maxsize=1)
