@@ -1,0 +1,8 @@
+[
+  { "date": "2025-06-02", "merchant": "Basecamp Fuel", "amount": 88.4, "category": "fuel", "project": "NW-114" },
+  { "date": "2025-06-02", "merchant": "Ridge Diner", "amount": 214.9, "category": "meals", "project": "NW-114", "headcount": 4 },
+  { "date": "2025-06-03", "merchant": "Summit Outfitters", "amount": 612.0, "category": "equipment", "project": "NW-114" },
+  { "date": "2025-06-04", "merchant": "Cascade Lodge", "amount": 1180.0, "category": "lodging", "project": "NW-114", "nights": 4 },
+  { "date": "2025-06-05", "merchant": "Basecamp Fuel", "amount": 91.2, "category": "fuel", "project": "NW-114" },
+  { "date": "2025-06-06", "merchant": "Anchor Bar", "amount": 143.75, "category": "meals", "project": "NW-114", "headcount": 4 }
+]

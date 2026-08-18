@@ -1,0 +1,11 @@
+name = "receipt-worker"
+main = "src/index.js"
+compatibility_date = "2025-03-01"
+
+[vars]
+# Model IDs ship as Worker vars so they can be rolled without a redeploy.
+VISION_MODEL = "gpt-4o"
+SUMMARY_MODEL = "gpt-4o"
+TRANSCRIBE_MODEL = "whisper-1"
+
+# OPENAI_API_KEY is a secret:  wrangler secret put OPENAI_API_KEY

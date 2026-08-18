@@ -1,0 +1,20 @@
+[
+  {
+    "id": "T-1001",
+    "subject": "Where is my order?? Shipped 9 days ago",
+    "body": "I ordered the Ridgeline 45 pack on the 3rd and the tracking hasn't moved since the 5th. I leave for a trip on Saturday. If this isn't here by Friday it's useless to me. Can someone actually tell me what's happening instead of a form email?",
+    "account": {"tier": "standard", "ltv": 420, "prior_escalations": 0}
+  },
+  {
+    "id": "T-1002",
+    "subject": "Charged twice for one order",
+    "body": "Hi there, I see two charges of $189.00 from you on the same day, order #88412. I only placed one order. Could you take a look? Thanks in advance.",
+    "account": {"tier": "standard", "ltv": 189, "prior_escalations": 0}
+  },
+  {
+    "id": "T-1003",
+    "subject": "Third defective jacket, I want this fixed",
+    "body": "This is the third Alpine shell you've sent me where the pit zip separates in under two months. I've been a customer for eleven years and spent thousands. I've already been through two warranty claims and both times I was told it was user error. It is not user error. I want a different product or my money back, and I'd like to hear from someone with authority to make that call.",
+    "account": {"tier": "platinum", "ltv": 7840, "prior_escalations": 2}
+  }
+]

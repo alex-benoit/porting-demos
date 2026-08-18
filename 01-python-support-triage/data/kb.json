@@ -1,0 +1,27 @@
+[
+  {
+    "id": "kb-return-window",
+    "title": "Return window and condition requirements",
+    "body": "Unused gear can be returned within 60 days of delivery. Items must include original tags. Worn footwear is accepted within 30 days if the sole shows no trail wear. Refunds land on the original payment method 5-7 business days after our warehouse scans the return."
+  },
+  {
+    "id": "kb-shipping-delays",
+    "title": "Delayed or missing shipments",
+    "body": "Carrier scans can stall for up to 72 hours without meaning a package is lost. After 72 hours with no movement we open a carrier trace, which takes 3 business days. If the trace fails we reship at no cost, or refund in full when the item is out of stock."
+  },
+  {
+    "id": "kb-warranty",
+    "title": "Lifetime warranty coverage",
+    "body": "Our lifetime warranty covers manufacturing defects: seam failure, zipper separation, delamination. It does not cover abrasion, animal damage, or gear left out in UV for extended periods. Customers submit photos and we decide within 2 business days."
+  },
+  {
+    "id": "kb-billing-duplicate",
+    "title": "Duplicate charges and pending authorizations",
+    "body": "A pending authorization is not a charge and drops off within 5 business days. True duplicate captures are refunded same day once identified. Ask the customer for the last four digits of the card and the two transaction timestamps."
+  },
+  {
+    "id": "kb-account-access",
+    "title": "Account lockouts and password resets",
+    "body": "Accounts lock after 10 failed sign-in attempts and unlock automatically after 30 minutes. Password reset links expire in 60 minutes. If the customer no longer controls the email on file, verification requires an order number plus billing ZIP."
+  }
+]
