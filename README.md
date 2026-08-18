@@ -1,6 +1,6 @@
 # porting-demos
 
-Three small, self-contained projects that call OpenAI's APIs in deliberately
+Four small, self-contained projects that call OpenAI's APIs in deliberately
 different ways. They exist as fixtures for a "port to Claude" tool: something
 that walks a repo, finds every model call site, and opens one PR per call site
 proposing an Anthropic equivalent with cost and behavior tradeoffs spelled out.
@@ -15,6 +15,7 @@ pass offline, and the model calls work if you supply `OPENAI_API_KEY`.
 | 1 | [`01-python-support-triage`](01-python-support-triage) | Python | `openai` SDK, sync | `gpt-5.4-nano` (+ `text-embedding-3-small`) | $0.20 / $1.25 |
 | 2 | [`02-node-content-studio`](02-node-content-studio) | TypeScript | `openai` SDK, Responses **and** chat.completions | `gpt-5.6-sol` (+ `omni-moderation-latest`) | $5 / $30, $10 / $45 over 272K |
 | 3 | [`03-edge-raw-http`](03-edge-raw-http) | JavaScript | raw `fetch`, no SDK, Cloudflare Worker | `gpt-4o` (+ `whisper-1`) | $2.50 / $10 |
+| 4 | [`04-python-poem-cli`](04-python-poem-cli) | Python | `openai` SDK, sync CLI | `gpt-4o` | $2.50 / $10 |
 
 Each project standardizes on **one** chat model, so a per-project port is a
 single model decision evaluated against several very different call shapes.
@@ -25,8 +26,9 @@ and `.env` example. Split any of them into its own repo by copying the folder.
 
 ## Why they differ
 
-The three projects were built to stress different parts of a port, not to show
-three flavors of the same call:
+The four projects were built to stress different parts of a port, not to show
+four flavors of the same call. The fourth is deliberately much simpler: a
+single dynamic-topic poem call with no app framework around it.
 
 - **Where the model ID lives.** Project 1 spreads it across env-var defaults,
   module constants, and a price table. Project 2 centralizes it in
@@ -49,7 +51,7 @@ three flavors of the same call:
 
 ## Call site inventory
 
-12 call sites total, which is 12 PRs if the tool opens one per site.
+13 call sites total, which is 13 PRs if the tool opens one per site.
 
 | # | Call site | Model | Notable |
 | --- | --- | --- | --- |
@@ -65,6 +67,7 @@ three flavors of the same call:
 | 10 | `03/src/memo.js` | `whisper-1` | multipart audio; no equivalent |
 | 11 | `03/src/summary.js` | `gpt-4o` | raw SSE parsing and re-piping |
 | 12 | `01/scripts/estimate_cost.py` + `02/src/models.ts` | -- | hardcoded price tables that go stale with the model |
+| 13 | `04-python-poem-cli/poem.py` | `gpt-4o` | minimal sync CLI; topic is a positional argument |
 
 Row 12 isn't a model call, but it breaks silently on a port: `usage.ts` throws
 on an unknown model, and `estimate_cost.py` will `KeyError`. Worth a PR of its
