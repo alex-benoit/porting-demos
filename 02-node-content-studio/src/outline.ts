@@ -1,12 +1,17 @@
 /**
  * Call site 1: structured outline generation.
  *
- * Responses API + JSON schema structured outputs. The schema is the contract
- * the rest of the pipeline depends on, so it has to survive any port intact.
+ * Messages API + strict structured outputs. The schema is the contract the
+ * rest of the pipeline depends on, so it has to survive the port intact --
+ * output_config.format is what makes that guaranteed rather than hopeful.
  */
 import { z } from "zod";
-import { openai } from "./client.js";
-import { MODELS } from "./models.js";
+import { anthropic } from "./client.js";
+
+// Declared here rather than flipped in MODELS: each call site is ported in
+// its own PR, and MODELS lists every stage on consecutive lines, so editing
+// it there would collide with the sibling port PRs.
+const OUTLINE_MODEL = "claude-sonnet-5";
 
 export const OutlineSchema = z.object({
   title: z.string(),
@@ -50,23 +55,27 @@ const jsonSchema = {
 } as const;
 
 export async function buildOutline(brief: string, targetWords = 1200): Promise<Outline> {
-  const response = await openai.responses.create({
-    model: MODELS.outline,
-    instructions:
+  const response = await anthropic.messages.create({
+    model: OUTLINE_MODEL,
+    system:
       "You are a magazine editor. Turn the brief into an outline whose section " +
       "word budgets sum to roughly the target length. Be specific: no section " +
       "may be named 'Introduction' or 'Conclusion' without a real angle.",
-    input: `Brief:\n${brief}\n\nTarget length: ${targetWords} words.`,
-    max_output_tokens: 1500,
-    text: {
-      format: {
-        type: "json_schema",
-        name: "outline",
-        strict: true,
-        schema: jsonSchema,
-      },
+    messages: [
+      { role: "user", content: `Brief:\n${brief}\n\nTarget length: ${targetWords} words.` },
+    ],
+    // Sonnet 5 runs longer here than gpt-5.6-sol (measured mean 1,765 output
+    // tokens against 1,364) and the old 1,500 cap truncated it mid-object.
+    max_tokens: 3000,
+    output_config: {
+      format: { type: "json_schema", schema: jsonSchema },
     },
   });
 
-  return OutlineSchema.parse(JSON.parse(response.output_text));
+  const text = response.content
+    .filter((block) => block.type === "text")
+    .map((block) => (block as { text: string }).text)
+    .join("");
+
+  return OutlineSchema.parse(JSON.parse(text));
 }
