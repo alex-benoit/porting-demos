@@ -35,6 +35,12 @@ export const PRICING: Record<string, Price> = {
     long: { input: 10.0, output: 45.0 },
   },
   "omni-moderation-latest": { input: 0, output: 0 },
+  // Claude models are flat per-token across the full 1M window -- no context
+  // breakpoint. Cache reads are 10% of input, which CACHED_INPUT_DISCOUNT
+  // already models. Both are registered in every port branch so this edit is
+  // byte-identical and the branches merge in any order.
+  "claude-sonnet-5": { input: 2.0, output: 10.0 },
+  "claude-haiku-4-5": { input: 1.0, output: 5.0 },
 };
 
 export const CACHED_INPUT_DISCOUNT = 0.1;
