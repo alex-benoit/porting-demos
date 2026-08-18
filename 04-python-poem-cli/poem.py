@@ -2,7 +2,7 @@
 # /// script
 # requires-python = ">=3.9"
 # dependencies = [
-#     "openai>=1.40.0",
+#     "anthropic>=0.40.0",
 #     "python-dotenv>=1.0.1",
 # ]
 # ///
@@ -22,27 +22,28 @@ import argparse
 import os
 import sys
 
+from anthropic import Anthropic
 from dotenv import load_dotenv
-from openai import OpenAI
 
-MODEL = "gpt-4o"  # $2.50 / $10 per 1M tokens
+MODEL = "claude-haiku-4-5"  # $1 / $5 per 1M tokens
 
 SYSTEM_PROMPT = """You are a careful poet. You write in plain, concrete language
-and you never explain the poem afterwards. Output only the poem itself."""
+and you never explain the poem afterwards. Output only the poem itself:
+no title, no heading, no markdown, no commentary."""
 
 
 def write_poem(topic: str, form: str = "free verse", lines: int = 12) -> str:
     """Write one poem about `topic`.
 
-    ~120 input tokens, ~250 output tokens per call, ~500 calls/month.
+    ~67 input tokens, ~123 output tokens per call, ~500 calls/month.
     """
-    client = OpenAI()
-    response = client.chat.completions.create(
+    client = Anthropic()
+    response = client.messages.create(
         model=MODEL,
         temperature=0.9,
         max_tokens=600,
+        system=SYSTEM_PROMPT,
         messages=[
-            {"role": "system", "content": SYSTEM_PROMPT},
             {
                 "role": "user",
                 "content": (
@@ -52,7 +53,7 @@ def write_poem(topic: str, form: str = "free verse", lines: int = 12) -> str:
             },
         ],
     )
-    return response.choices[0].message.content.strip()
+    return "".join(block.text for block in response.content).strip()
 
 
 def main() -> None:
@@ -64,8 +65,8 @@ def main() -> None:
     parser.add_argument("--lines", type=int, default=12, help="rough line count")
     args = parser.parse_args()
 
-    if not os.getenv("OPENAI_API_KEY"):
-        sys.exit("OPENAI_API_KEY is not set (copy .env.example to .env)")
+    if not os.getenv("ANTHROPIC_API_KEY"):
+        sys.exit("ANTHROPIC_API_KEY is not set (copy .env.example to .env)")
 
     print(write_poem(args.topic, args.form, args.lines))
 
