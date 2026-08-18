@@ -7,7 +7,7 @@ others hardcode their model inline. A porting tool has to handle both.
 import os
 
 # Cheap, high-volume classifier. Runs on every inbound ticket.
-CLASSIFIER_MODEL = os.getenv("TRIAGE_CLASSIFIER_MODEL", "gpt-5.4-nano")
+CLASSIFIER_MODEL = os.getenv("TRIAGE_CLASSIFIER_MODEL", "claude-haiku-4-5")
 
 # Same model, higher reasoning effort -- only for escalation candidates.
 ESCALATION_MODEL = os.getenv("TRIAGE_ESCALATION_MODEL", "gpt-5.4-nano")
