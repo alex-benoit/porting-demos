@@ -1,11 +1,15 @@
 /**
  * Call site 2: section drafting, streamed to stdout.
  *
- * Same model as the outline stage, but on the older chat.completions surface
- * -- this codebase migrated to Responses incrementally and never finished.
+ * Same model as the outline stage. The AsyncGenerator contract is what
+ * callers depend on, so it is preserved exactly; only the event shape
+ * underneath it changes.
  */
-import { openai } from "./client.js";
-import { MODELS } from "./models.js";
+import { anthropic } from "./client.js";
+
+// See the note in outline.ts: model declared per call site so sibling port
+// PRs never edit adjacent lines in MODELS.
+const DRAFT_MODEL = "claude-sonnet-5";
 import type { Outline } from "./outline.js";
 
 export async function* draftSection(
@@ -15,18 +19,14 @@ export async function* draftSection(
   const section = outline.sections[sectionIndex];
   if (!section) throw new Error(`no section at index ${sectionIndex}`);
 
-  const stream = await openai.chat.completions.create({
-    model: MODELS.draft,
-    stream: true,
+  const stream = anthropic.messages.stream({
+    model: DRAFT_MODEL,
     temperature: 0.7,
     max_tokens: 1200,
+    system:
+      "Write in clear, concrete prose. Active voice. No throat-clearing " +
+      "openers. Never use the words 'delve', 'tapestry', or 'landscape'.",
     messages: [
-      {
-        role: "system",
-        content:
-          "Write in clear, concrete prose. Active voice. No throat-clearing " +
-          "openers. Never use the words 'delve', 'tapestry', or 'landscape'.",
-      },
       {
         role: "user",
         content: [
@@ -40,9 +40,10 @@ export async function* draftSection(
     ],
   });
 
-  for await (const chunk of stream) {
-    const delta = chunk.choices[0]?.delta?.content;
-    if (delta) yield delta;
+  for await (const event of stream) {
+    if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
+      if (event.delta.text) yield event.delta.text;
+    }
   }
 }
 
