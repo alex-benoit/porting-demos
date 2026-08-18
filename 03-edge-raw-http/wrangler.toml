@@ -8,4 +8,12 @@ VISION_MODEL = "gpt-4o"
 SUMMARY_MODEL = "gpt-4o"
 TRANSCRIBE_MODEL = "whisper-1"
 
-# OPENAI_API_KEY is a secret:  wrangler secret put OPENAI_API_KEY
+# Claude model IDs. All three are declared in every port branch so this edit is
+# byte-identical and the branches merge in any order; a branch that ports one
+# call site does not use all three.
+CLAUDE_VISION_MODEL = "claude-sonnet-5"
+CLAUDE_SUMMARY_MODEL = "claude-haiku-4-5"
+CLAUDE_MEMO_MODEL = "claude-haiku-4-5"
+
+# Secrets:  wrangler secret put OPENAI_API_KEY
+#           wrangler secret put ANTHROPIC_API_KEY
