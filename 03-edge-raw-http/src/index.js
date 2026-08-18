@@ -23,6 +23,9 @@ export default {
             vision: env.VISION_MODEL,
             summary: env.SUMMARY_MODEL,
             transcribe: env.TRANSCRIBE_MODEL,
+            claudeVision: env.CLAUDE_VISION_MODEL,
+            claudeSummary: env.CLAUDE_SUMMARY_MODEL,
+            claudeMemo: env.CLAUDE_MEMO_MODEL,
           },
         });
       }

@@ -1,10 +1,12 @@
 /**
- * Call site 1: receipt image -> structured line items (vision, gpt-4o).
+ * Call site 1: receipt image -> structured line items (vision, claude-sonnet-5).
  *
- * The image arrives as a base64 data URL from the mobile client. Response is
- * pinned to a JSON schema so the ledger writer can trust the shape.
+ * The image still arrives as a base64 data URL from the mobile client, but
+ * Claude takes the media type and the raw base64 as separate fields rather
+ * than a single data: URL, so the URL is split before the request. Response
+ * is pinned to a JSON schema so the ledger writer can trust the shape.
  */
-import { postJSON } from "./openai.js";
+import { postJSON } from "./anthropic.js";
 
 const RECEIPT_SCHEMA = {
   type: "object",
@@ -31,34 +33,44 @@ const RECEIPT_SCHEMA = {
   },
 };
 
+/** Splits "data:image/jpeg;base64,AAAA" into its media type and payload. */
+function splitDataUrl(imageDataUrl) {
+  const match = /^data:([^;,]+);base64,(.*)$/s.exec(imageDataUrl);
+  if (!match) throw new Error("imageDataUrl must be a base64 data: URL");
+  return { mediaType: match[1], data: match[2] };
+}
+
 export async function extractReceipt(env, imageDataUrl) {
-  const payload = await postJSON(env, "/chat/completions", {
-    model: env.VISION_MODEL,
+  const { mediaType, data } = splitDataUrl(imageDataUrl);
+
+  const payload = await postJSON(env, "/messages", {
+    model: env.CLAUDE_VISION_MODEL,
     temperature: 0,
     max_tokens: 1500,
-    response_format: {
-      type: "json_schema",
-      json_schema: { name: "receipt", strict: true, schema: RECEIPT_SCHEMA },
+    system:
+      "Extract the receipt exactly as printed. Do not correct arithmetic. " +
+      "If a field is unreadable, use an empty string or 0 rather than guessing.",
+    output_config: {
+      format: { type: "json_schema", schema: RECEIPT_SCHEMA },
     },
     messages: [
-      {
-        role: "system",
-        content:
-          "Extract the receipt exactly as printed. Do not correct arithmetic. " +
-          "If a field is unreadable, use an empty string or 0 rather than guessing.",
-      },
       {
         role: "user",
         content: [
           { type: "text", text: "Extract this receipt." },
-          { type: "image_url", image_url: { url: imageDataUrl, detail: "high" } },
+          {
+            type: "image",
+            source: { type: "base64", media_type: mediaType, data },
+          },
         ],
       },
     ],
   });
 
-  return {
-    receipt: JSON.parse(payload.choices[0].message.content),
-    usage: payload.usage,
-  };
+  const text = payload.content
+    .filter((block) => block.type === "text")
+    .map((block) => block.text)
+    .join("");
+
+  return { receipt: JSON.parse(text), usage: payload.usage };
 }
