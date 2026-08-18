@@ -1,13 +1,13 @@
-"""Call site 3: customer-facing reply drafting (streaming, gpt-5.4-nano)."""
+"""Call site 3: customer-facing reply drafting (streaming, claude-haiku-4-5)."""
 
 from collections.abc import Iterator
 
-from openai import OpenAI
+from anthropic import Anthropic
 
-client = OpenAI()
+client = Anthropic()
 
 # Quality-sensitive path: this text is shown to customers after agent approval.
-DRAFT_MODEL = "gpt-5.4-nano"
+DRAFT_MODEL = "claude-haiku-4-5"
 
 VOICE_GUIDE = """You write support replies for Northwind Outdoors.
 
@@ -21,7 +21,6 @@ Sign off as "The Northwind Support Team".
 def _prompt(ticket: dict, triage: dict, articles: list[dict]) -> list[dict]:
     kb = "\n\n".join(f"### {a['title']}\n{a['body']}" for a in articles)
     return [
-        {"role": "system", "content": VOICE_GUIDE},
         {
             "role": "user",
             "content": (
@@ -37,25 +36,27 @@ def _prompt(ticket: dict, triage: dict, articles: list[dict]) -> list[dict]:
 
 def draft_reply(ticket: dict, triage: dict, articles: list[dict]) -> str:
     """Non-streaming draft. ~2,400 input tokens, ~350 output tokens."""
-    response = client.chat.completions.create(
+    response = client.messages.create(
         model=DRAFT_MODEL,
         temperature=0.4,
         max_tokens=700,
+        system=VOICE_GUIDE,
         messages=_prompt(ticket, triage, articles),
     )
-    return response.choices[0].message.content
+    return response.content[0].text
 
 
 def stream_reply(ticket: dict, triage: dict, articles: list[dict]) -> Iterator[str]:
     """Streaming variant used by the agent console UI."""
-    stream = client.chat.completions.create(
+    # cli.py only requires Iterator[str], so the iterator contract survives
+    # even though the event shape underneath it changes.
+    with client.messages.stream(
         model=DRAFT_MODEL,
         temperature=0.4,
         max_tokens=700,
-        stream=True,
+        system=VOICE_GUIDE,
         messages=_prompt(ticket, triage, articles),
-    )
-    for chunk in stream:
-        delta = chunk.choices[0].delta.content
-        if delta:
-            yield delta
+    ) as stream:
+        for delta in stream.text_stream:
+            if delta:
+                yield delta
