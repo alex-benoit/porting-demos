@@ -1,14 +1,14 @@
-"""Call site 4: escalation analysis at high reasoning effort (gpt-5.4-nano).
+"""Call site 4: escalation analysis at high reasoning effort (claude-sonnet-5).
 
 Same model as the classifier, driven differently: long input (full conversation
 history plus account timeline), long output, no temperature knob.
 """
 
-from openai import OpenAI
+from anthropic import Anthropic
 
 from .config import ESCALATION_MODEL
 
-client = OpenAI()
+client = Anthropic()
 
 INSTRUCTIONS = """You are a senior support lead reviewing an escalation candidate.
 
@@ -26,12 +26,16 @@ def analyze_escalation(thread: list[dict], account: dict) -> str:
     """
     transcript = "\n\n".join(f"[{m['role']}] {m['text']}" for m in thread)
 
-    response = client.chat.completions.create(
+    # reasoning_effort="high" becomes adaptive thinking plus output_config
+    # effort; budget_tokens is rejected outright on Sonnet 5. The developer
+    # role has no Claude equivalent and becomes the system prompt.
+    response = client.messages.create(
         model=ESCALATION_MODEL,
-        max_completion_tokens=4000,
-        reasoning_effort="high",
+        max_tokens=4000,
+        thinking={"type": "adaptive"},
+        output_config={"effort": "high"},
+        system=INSTRUCTIONS,
         messages=[
-            {"role": "developer", "content": INSTRUCTIONS},
             {
                 "role": "user",
                 "content": (
@@ -43,4 +47,4 @@ def analyze_escalation(thread: list[dict], account: dict) -> str:
             },
         ],
     )
-    return response.choices[0].message.content
+    return "".join(b.text for b in response.content if b.type == "text")

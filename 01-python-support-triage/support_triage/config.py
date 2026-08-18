@@ -10,7 +10,7 @@ import os
 CLASSIFIER_MODEL = os.getenv("TRIAGE_CLASSIFIER_MODEL", "gpt-5.4-nano")
 
 # Same model, higher reasoning effort -- only for escalation candidates.
-ESCALATION_MODEL = os.getenv("TRIAGE_ESCALATION_MODEL", "gpt-5.4-nano")
+ESCALATION_MODEL = os.getenv("TRIAGE_ESCALATION_MODEL", "claude-sonnet-5")
 
 # Rough monthly volume, used by scripts/estimate_cost.py.
 TICKETS_PER_MONTH = 40_000
