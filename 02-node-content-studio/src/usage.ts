@@ -11,7 +11,12 @@ export type Usage = {
 
 export function costOf({ model, input, output, cachedInput = 0 }: Usage): number {
   const price = PRICING[model];
-  if (!price) throw new Error(`no price on file for ${model}`);
+  if (!price) {
+    throw new Error(
+      `no price on file for ${model} -- add it to PRICING in models.ts. ` +
+        "A call site was repointed and the price table was not updated.",
+    );
+  }
 
   const overBreakpoint =
     price.breakpointTokens !== undefined && input + output > price.breakpointTokens;
